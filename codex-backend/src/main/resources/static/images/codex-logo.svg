@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" aria-label="CodeX Logo">
+  <defs>
+    <linearGradient id="codexObsidianGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="codexCardBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#27272B"/>
+      <stop offset="100%" stop-color="#18181B"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="url(#codexCardBg)" stroke="#383840" stroke-width="2.5"/>
+  <path d="M24 22L14 32L24 42" stroke="#F97316" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 22L50 32L40 42" stroke="#F4F4F5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35 19L29 45" stroke="url(#codexObsidianGrad)" stroke-width="3.75" stroke-linecap="round"/>
+</svg>

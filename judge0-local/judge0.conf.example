@@ -1,0 +1,60 @@
+# ==============================================================================
+# Judge0 Community Edition v1.13.1 Local Configuration Template
+# Copy this file to `judge0.conf` in the same directory before running Docker Compose.
+# Follow official Judge0 docs: https://github.com/judge0/judge0/blob/master/judge0.conf
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# PostgreSQL Configuration (Required)
+# ------------------------------------------------------------------------------
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
+POSTGRES_DB=judge0
+POSTGRES_USER=judge0
+POSTGRES_PASSWORD=CHANGE_ME_STRONG_POSTGRES_PASSWORD
+
+# ------------------------------------------------------------------------------
+# Redis Configuration (Required)
+# ------------------------------------------------------------------------------
+REDIS_HOST=redis
+REDIS_PORT=6379
+REDIS_PASSWORD=CHANGE_ME_STRONG_REDIS_PASSWORD
+
+# ------------------------------------------------------------------------------
+# Optional API Authentication
+# If enabled, set the matching value in CodeX JUDGE0_API_KEY env variable.
+# ------------------------------------------------------------------------------
+# AUTHN_HEADER=X-Auth-Token
+# AUTHN_TOKEN=CHANGE_ME_OPTIONAL_API_TOKEN
+
+# ------------------------------------------------------------------------------
+# Execution & Sandbox Resource Limits (Official Judge0 CE Defaults / Hardening)
+# ------------------------------------------------------------------------------
+ENABLE_WAIT_RESULT=false
+ENABLE_COMPILER_OPTIONS=true
+ENABLE_COMMAND_LINE_ARGUMENTS=false
+ENABLE_SUBMISSION_DELETE=false
+ENABLE_CALLBACKS=false
+ENABLE_ADDITIONAL_FILES=false
+ENABLE_NETWORK=false
+
+CPU_TIME_LIMIT=5
+MAX_CPU_TIME_LIMIT=15
+CPU_EXTRA_TIME=1
+MAX_CPU_EXTRA_TIME=5
+WALL_TIME_LIMIT=10
+MAX_WALL_TIME_LIMIT=20
+MEMORY_LIMIT=256000
+MAX_MEMORY_LIMIT=512000
+STACK_LIMIT=64000
+MAX_STACK_LIMIT=128000
+MAX_PROCESSES_AND_OR_THREADS=60
+MAX_MAX_PROCESSES_AND_OR_THREADS=120
+MAX_FILE_SIZE=1024
+MAX_MAX_FILE_SIZE=4096
+NUMBER_OF_RUNS=1
+MAX_NUMBER_OF_RUNS=5
+
+# Workers & Queue Tuning
+INTERVAL=0.1
+COUNT=1

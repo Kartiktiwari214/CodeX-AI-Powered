@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="codex-statusbar">
+    <div class="statusbar-left">
+        <span class="status-item">
+            <strong th:text="${appName}">CodeX with kartik</strong>
+        </span>
+        <span class="status-divider">|</span>
+        <span class="status-item" id="footer-language-info">Language: --</span>
+    </div>
+
+    <div class="statusbar-center d-none d-lg-flex">
+        <span class="shortcut-hint"><kbd>Ctrl+Enter</kbd> Run</span>
+        <span class="shortcut-hint"><kbd>Ctrl+K</kbd> Language</span>
+        <span class="shortcut-hint"><kbd>Ctrl+F</kbd> Find</span>
+        <span class="shortcut-hint"><kbd>Ctrl+H</kbd> Replace</span>
+        <span class="shortcut-hint"><kbd>F11</kbd> Fullscreen</span>
+    </div>
+
+    <div class="statusbar-right">
+        <span class="status-item" id="cursor-position">Ln 1, Col 1</span>
+        <span class="status-divider">|</span>
+        <span class="status-item">UTF-8</span>
+    </div>
+</footer>
+</body>
+</html>

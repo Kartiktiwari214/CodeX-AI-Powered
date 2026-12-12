@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header" class="codex-navbar">
+    <!-- Left: Brand + Live Engine Status -->
+    <div class="nav-brand-group">
+        <a th:href="@{/}" class="brand-link" title="CodeX with kartik">
+            <img th:src="@{/images/codex-logo.svg}" alt="CodeX Logo" class="brand-logo">
+            <span class="brand-wordmark">
+                <strong class="brand-primary">CodeX</strong>
+                <span class="brand-by">with kartik</span>
+            </span>
+        </a>
+
+        <div class="engine-status-pill" id="engine-status-badge" role="button" tabindex="0" title="Click to check Judge0 engine connectivity">
+            <span class="status-dot dot-checking" id="engine-status-dot"></span>
+            <span id="engine-status-text">Checking engine...</span>
+        </div>
+    </div>
+
+    <!-- Center: Command-Style Language Selector -->
+    <div class="nav-center-group">
+        <div class="lang-command-pill" id="lang-command-pill">
+            <label for="language-select" class="visually-hidden">Programming Language</label>
+            <select id="language-select" class="codex-lang-select" aria-label="Select programming language" disabled>
+                <option value="">Loading languages...</option>
+            </select>
+            <button type="button" class="kbd-trigger-chip" id="lang-palette-btn" title="Quick switch language (Ctrl+K)">
+                <kbd>Ctrl+K</kbd>
+            </button>
+            <i data-lucide="chevron-down" class="icon-xs lang-chevron"></i>
+        </div>
+        <span class="visually-hidden" id="language-version-badge">--</span>
+    </div>
+
+    <!-- Right: Font, Theme, Reset, Clear, Stop, Run -->
+    <div class="nav-controls-group">
+        <div class="font-stepper" role="group" aria-label="Editor font size">
+            <button type="button" class="btn-stepper" id="font-decrease-btn" title="Decrease font size">A-</button>
+            <span class="stepper-value" id="font-size-display">14px</span>
+            <button type="button" class="btn-stepper" id="font-increase-btn" title="Increase font size">A+</button>
+        </div>
+
+        <button type="button" class="btn codex-btn-nav" id="theme-toggle-btn" title="Toggle Dark / Light UI Theme">
+            <i data-lucide="moon" class="icon-xs" id="theme-icon-moon"></i>
+            <i data-lucide="sun" class="icon-xs d-none" id="theme-icon-sun"></i>
+            <span class="d-none d-xl-inline" id="theme-toggle-label">Dark</span>
+        </button>
+
+        <button type="button" class="btn codex-btn-nav" id="reset-code-btn" title="Reset editor to starter template">
+            <i data-lucide="rotate-ccw" class="icon-xs"></i>
+            <span class="d-none d-lg-inline">Reset</span>
+        </button>
+
+        <button type="button" class="btn codex-btn-nav" id="nav-clear-output-btn" title="Clear output terminal">
+            <i data-lucide="trash-2" class="icon-xs"></i>
+            <span class="d-none d-lg-inline">Clear</span>
+        </button>
+
+        <button type="button" class="btn codex-btn-stop d-none" id="stop-execution-btn" title="Stop waiting for execution result">
+            <i data-lucide="square" class="icon-xs"></i>
+            <span>Stop</span>
+        </button>
+
+        <button type="button" class="btn codex-btn-run" id="run-code-btn" title="Compile and Run Code (Ctrl+Enter)" disabled>
+            <span class="run-btn-content" id="run-btn-idle">
+                <i data-lucide="play" class="icon-xs run-play-icon"></i>
+                <span>Run</span>
+                <kbd class="run-kbd-hint d-none d-sm-inline">Ctrl ↵</kbd>
+            </span>
+            <span class="run-btn-content d-none" id="run-btn-loading">
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span>Running...</span>
+            </span>
+        </button>
+    </div>
+</header>
+</body>
+</html>

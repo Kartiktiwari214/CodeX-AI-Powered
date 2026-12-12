@@ -1,0 +1,29 @@
+# Build & Maven
+target/
+codex-backend/target/
+*.jar
+*.war
+*.ear
+*.class
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Environment & Secrets
+.env
+*.env.local
+judge0-local/judge0.conf
+
+# Judge0 runtime volumes
+judge0-local/data/
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.swp
+*~

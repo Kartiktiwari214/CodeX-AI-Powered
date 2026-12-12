@@ -1,0 +1,44 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: codex-backend
+  thymeleaf:
+    cache: false
+
+compiler:
+  judge0:
+    base-url: ${JUDGE0_BASE_URL:http://localhost:2358}
+    fallback-base-url: ${JUDGE0_FALLBACK_URL:https://ce.judge0.com}
+    fallback-enabled: ${JUDGE0_FALLBACK_ENABLED:true}
+    api-key: ${JUDGE0_API_KEY:}
+    api-key-header: ${JUDGE0_API_KEY_HEADER:X-Auth-Token}
+    rapidapi-host: ${JUDGE0_RAPIDAPI_HOST:}
+    connect-timeout-ms: 2500
+    read-timeout-ms: 12000
+    language-cache-ttl-seconds: 300
+    language-id: 50
+
+  limits:
+    max-source-bytes: 65536
+    max-stdin-bytes: 16384
+    max-output-bytes: 131072
+    max-concurrent-submissions: 20
+    cpu-time-limit-seconds: 5.0
+    wall-time-limit-seconds: 10.0
+    memory-limit-kb: 256000
+    max-file-size-kb: 1024
+    enable-network: false
+
+  polling:
+    interval-ms: 750
+    max-duration-ms: 25000
+    submission-ttl-seconds: 600
+
+  cors:
+    allowed-origins: ${CODEX_CORS_ALLOWED_ORIGINS:http://localhost:8080,http://127.0.0.1:8080}
+
+logging:
+  level:
+    com.codex.compiler: INFO

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="editor" class="panel-card editor-card" id="editor-card">
+    <div class="panel-header editor-toolbar">
+        <div class="editor-tabs">
+            <div class="editor-tab active">
+                <i data-lucide="file-code-2" class="icon-xs tab-file-icon"></i>
+                <span id="active-file-tab">main</span>
+                <span class="dirty-dot d-none" id="editor-dirty-dot" title="Modified from starter template"></span>
+            </div>
+            <span class="source-size-badge" id="source-size-counter">0 B</span>
+        </div>
+
+        <div class="editor-actions">
+            <label for="editor-theme-select" class="visually-hidden">Editor Theme</label>
+            <select id="editor-theme-select" class="codex-select-inline d-none d-md-inline-block" title="Choose Monaco Editor syntax theme">
+                <option value="codex-obsidian">Obsidian</option>
+                <option value="vs-dark">VS Dark</option>
+                <option value="vs">VS Light</option>
+                <option value="hc-black">High Contrast</option>
+            </select>
+
+            <button type="button" class="btn codex-btn-ghost" id="find-replace-btn" title="Find and Replace (Ctrl+F / Ctrl+H)">
+                <i data-lucide="search" class="icon-xs"></i>
+                <span class="d-none d-xl-inline">Find</span>
+            </button>
+
+            <button type="button" class="btn codex-btn-ghost" id="copy-code-btn" title="Copy source code to clipboard">
+                <i data-lucide="copy" class="icon-xs"></i>
+                <span class="d-none d-xl-inline">Copy</span>
+            </button>
+
+            <button type="button" class="btn codex-btn-ghost btn-icon-only" id="fullscreen-editor-btn" title="Toggle Fullscreen Editor (F11 / Esc)">
+                <i data-lucide="maximize-2" class="icon-xs" id="fullscreen-icon-enter"></i>
+                <i data-lucide="minimize-2" class="icon-xs d-none" id="fullscreen-icon-exit"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="editor-body" id="editor-body">
+        <div class="editor-loading-overlay" id="monaco-loading-overlay">
+            <div class="spinner-border spinner-border-sm me-2 text-accent" role="status"></div>
+            <span>Initializing Monaco Editor...</span>
+        </div>
+        <div id="monaco-editor-container" class="monaco-container"></div>
+        <textarea id="fallback-editor" class="fallback-editor d-none" spellcheck="false" aria-label="Source code editor"></textarea>
+    </div>
+</div>
+</body>
+</html>

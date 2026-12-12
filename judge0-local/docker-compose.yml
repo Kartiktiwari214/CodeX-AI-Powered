@@ -1,0 +1,71 @@
+# Official Judge0 Community Edition v1.13.1 Docker Compose Configuration
+# Reference: https://github.com/judge0/judge0/blob/master/docker-compose.yml
+#
+# Quick start:
+#   1. Ensure judge0.conf exists in this directory (copied from judge0.conf.example)
+#   2. Start DB & Redis first, or run: docker compose up -d
+#   3. Verify at http://localhost:2358/docs and http://localhost:2358/languages
+
+x-logging: &default-logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 100M
+
+services:
+  server:
+    image: judge0/judge0:1.13.1
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+    ports:
+      - "2358:2358"
+    privileged: true
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    <<: *default-logging
+    restart: always
+
+  worker:
+    image: judge0/judge0:1.13.1
+    command: ["./scripts/workers"]
+    volumes:
+      - ./judge0.conf:/judge0.conf:ro
+    privileged: true
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    <<: *default-logging
+    restart: always
+
+  db:
+    image: postgres:16.2
+    env_file: judge0.conf
+    volumes:
+      - data:/var/lib/postgresql/data/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-judge0} -d $${POSTGRES_DB:-judge0}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    <<: *default-logging
+    restart: always
+
+  redis:
+    image: redis:7.2.4
+    command: ["bash", "-c", "docker-entrypoint.sh --appendonly no --requirepass \"$$REDIS_PASSWORD\""]
+    env_file: judge0.conf
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    <<: *default-logging
+    restart: always
+
+volumes:
+  data:

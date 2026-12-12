@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="output-panel" class="panel-card output-card" id="output-panel">
+    <div class="panel-header output-header">
+        <div class="panel-title-group">
+            <span class="panel-title-caps">OUTPUT TERMINAL (STDOUT)</span>
+            <span class="execution-badge badge-idle" id="execution-status-badge">Idle</span>
+        </div>
+
+        <div class="panel-actions">
+            <button type="button" class="btn codex-btn-ghost" id="copy-output-btn" title="Copy terminal output">
+                <i data-lucide="copy" class="icon-xs"></i>
+                <span>Copy</span>
+            </button>
+            <button type="button" class="btn codex-btn-ghost" id="clear-output-btn" title="Clear output terminal">
+                <i data-lucide="trash-2" class="icon-xs"></i>
+                <span>Clear</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="metrics-bar" id="execution-metrics-bar">
+        <div class="metric-chip" title="Program CPU time reported by Judge0">
+            <span class="metric-label">CPU</span>
+            <strong id="metric-time">--</strong>
+        </div>
+        <div class="metric-chip" title="Peak memory usage reported by Judge0">
+            <span class="metric-label">MEM</span>
+            <strong id="metric-memory">--</strong>
+        </div>
+        <div class="metric-chip" title="Backend-to-Judge0 API latency">
+            <span class="metric-label">PING</span>
+            <strong id="metric-roundtrip">--</strong>
+        </div>
+    </div>
+
+    <div class="output-terminal" id="output-terminal" tabindex="0">
+        <!-- Processing Animation -->
+        <div class="output-loading-banner d-none" id="output-loading-banner">
+            <div class="spinner-border spinner-border-sm text-accent" role="status"></div>
+            <div>
+                <div class="fw-semibold" id="loading-status-title">Compiling and executing in isolated Judge0 sandbox...</div>
+                <div class="small text-muted-custom" id="loading-status-subtitle">Waiting for execution result via token polling</div>
+            </div>
+        </div>
+
+        <!-- Diagnostic / Engine Offline Banner -->
+        <div class="diagnostic-banner d-none" id="diagnostic-banner">
+            <div class="diagnostic-title">
+                <i data-lucide="alert-triangle" class="icon-sm"></i>
+                <span id="diagnostic-title-text">Execution Notice</span>
+            </div>
+            <p class="diagnostic-message mb-2" id="diagnostic-message-text"></p>
+            <button type="button" class="btn codex-btn-ghost d-none" id="retry-engine-btn">
+                <i data-lucide="refresh-cw" class="icon-xs"></i>
+                <span>Retry Connection</span>
+            </button>
+        </div>
+
+        <!-- Empty State -->
+        <div class="output-empty-state" id="output-empty-state">
+            <i data-lucide="terminal" class="icon-lg mb-2 opacity-50"></i>
+            <p class="mb-1 fw-medium">Ready to compile &amp; run</p>
+            <p class="small text-muted-custom mb-0">Select a language, write your code, provide optional stdin, and press <strong>Run</strong> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</p>
+        </div>
+
+        <!-- Compilation Output Section -->
+        <div class="output-stream-section d-none" id="compile-output-section">
+            <div class="stream-label stream-label-warning">Compilation Output</div>
+            <pre class="stream-pre stream-pre-warning" id="compile-output-pre"></pre>
+        </div>
+
+        <!-- Standard Output Section -->
+        <div class="output-stream-section d-none" id="stdout-section">
+            <pre class="stream-pre stream-pre-stdout" id="stdout-pre"></pre>
+        </div>
+
+        <!-- Standard Error Section -->
+        <div class="output-stream-section d-none" id="stderr-section">
+            <div class="stream-label stream-label-error">Standard Error (stderr)</div>
+            <pre class="stream-pre stream-pre-error" id="stderr-pre"></pre>
+        </div>
+
+        <!-- Truncation Warning -->
+        <div class="small text-warning mt-2 d-none" id="output-truncated-note">
+            Note: Output exceeded maximum display threshold and was safely truncated.
+        </div>
+    </div>
+</div>
+</body>
+</html>

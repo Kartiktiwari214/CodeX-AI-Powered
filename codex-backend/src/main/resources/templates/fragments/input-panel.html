@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="input-panel" class="panel-card stdin-card" id="stdin-panel">
+    <div class="panel-header">
+        <div class="panel-title-group">
+            <span class="panel-title-caps">CUSTOM INPUT (STDIN)</span>
+            <span class="size-counter" id="stdin-counter">0 / 16384 B</span>
+        </div>
+        <div class="panel-actions">
+            <button type="button" class="btn codex-btn-ghost" id="sample-stdin-btn" title="Insert sample input (10 and 20)">
+                <i data-lucide="sparkles" class="icon-xs"></i>
+                <span>Sample</span>
+            </button>
+            <button type="button" class="btn codex-btn-ghost" id="clear-stdin-btn" title="Clear custom input">
+                <i data-lucide="trash-2" class="icon-xs"></i>
+                <span>Clear</span>
+            </button>
+        </div>
+    </div>
+    <div class="stdin-body">
+        <label for="stdin-input" class="visually-hidden">Standard Input</label>
+        <textarea id="stdin-input"
+                  class="stdin-textarea"
+                  spellcheck="false"
+                  placeholder="Enter custom program input (stdin) here...&#10;Example:&#10;10&#10;20"></textarea>
+    </div>
+</div>
+</body>
+</html>
