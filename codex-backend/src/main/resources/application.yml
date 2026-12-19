@@ -39,6 +39,20 @@ compiler:
   cors:
     allowed-origins: ${CODEX_CORS_ALLOWED_ORIGINS:http://localhost:8080,http://127.0.0.1:8080}
 
+  ai:
+    provider: ${CODEX_AI_PROVIDER:gemini}
+    api-key: ${GEMINI_API_KEY:${CODEX_AI_API_KEY:}}
+    model: ${CODEX_AI_MODEL:}
+    base-url: ${CODEX_AI_BASE_URL:}
+    connect-timeout-ms: ${CODEX_AI_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${CODEX_AI_READ_TIMEOUT_MS:25000}
+    max-retries: ${CODEX_AI_MAX_RETRIES:2}
+    max-source-bytes: ${CODEX_AI_MAX_SOURCE_BYTES:32768}
+    max-output-tokens: ${CODEX_AI_MAX_TOKENS:4096}
+    validate-syntax-before-optimize: ${CODEX_AI_VALIDATE_SYNTAX:true}
+    rate-limit-window-seconds: 60
+    rate-limit-max-requests: 12
+
 logging:
   level:
     com.codex.compiler: INFO

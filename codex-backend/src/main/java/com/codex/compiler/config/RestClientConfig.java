@@ -23,6 +23,9 @@ public class RestClientConfig {
         }
     }
 
+    public record AiRestClientTarget(RestClient restClient) {
+    }
+
     @Bean
     public RestClient judge0RestClient(RestClient.Builder builder, CompilerProperties properties) {
         CompilerProperties.Judge0 judge0 = properties.getJudge0();
@@ -72,9 +75,24 @@ public class RestClientConfig {
     }
 
     private SimpleClientHttpRequestFactory buildRequestFactory(CompilerProperties.Judge0 judge0) {
+        return buildRequestFactory(judge0.getConnectTimeoutMs(), judge0.getReadTimeoutMs());
+    }
+
+    @Bean
+    public AiRestClientTarget aiRestClientTarget(RestClient.Builder builder, CompilerProperties properties) {
+        CompilerProperties.Ai ai = properties.getAi();
+        RestClient aiClient = builder.clone()
+                .requestFactory(buildRequestFactory(ai.getConnectTimeoutMs(), ai.getReadTimeoutMs()))
+                .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
+                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .build();
+        return new AiRestClientTarget(aiClient);
+    }
+
+    private SimpleClientHttpRequestFactory buildRequestFactory(int connectTimeoutMs, int readTimeoutMs) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Duration.ofMillis(judge0.getConnectTimeoutMs()));
-        requestFactory.setReadTimeout(Duration.ofMillis(judge0.getReadTimeoutMs()));
+        requestFactory.setConnectTimeout(Duration.ofMillis(connectTimeoutMs));
+        requestFactory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
         return requestFactory;
     }
 

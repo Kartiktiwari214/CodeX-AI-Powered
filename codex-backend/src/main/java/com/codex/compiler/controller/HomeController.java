@@ -25,6 +25,7 @@ public class HomeController {
         model.addAttribute("pollingMaxDurationMs", properties.getPolling().getMaxDurationMs());
         model.addAttribute("maxSourceBytes", properties.getLimits().getMaxSourceBytes());
         model.addAttribute("maxStdinBytes", properties.getLimits().getMaxStdinBytes());
+        model.addAttribute("maxAiSourceBytes", properties.getAi().getMaxSourceBytes());
         return "index";
     }
 }

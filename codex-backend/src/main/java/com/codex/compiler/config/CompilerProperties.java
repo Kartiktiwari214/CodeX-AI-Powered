@@ -31,6 +31,9 @@ public class CompilerProperties {
     @Valid
     private final Cors cors = new Cors();
 
+    @Valid
+    private final Ai ai = new Ai();
+
     public Judge0 getJudge0() {
         return judge0;
     }
@@ -45,6 +48,10 @@ public class CompilerProperties {
 
     public Cors getCors() {
         return cors;
+    }
+
+    public Ai getAi() {
+        return ai;
     }
 
     public static class Judge0 {
@@ -294,6 +301,149 @@ public class CompilerProperties {
 
         public void setAllowedOrigins(List<String> allowedOrigins) {
             this.allowedOrigins = allowedOrigins;
+        }
+    }
+
+    public static class Ai {
+
+        @NotBlank(message = "compiler.ai.provider must not be blank")
+        private String provider = "gemini";
+
+        private String apiKey = "";
+        private String model = "";
+        private String baseUrl = "";
+
+        @Positive
+        private int connectTimeoutMs = 5000;
+
+        @Positive
+        private int readTimeoutMs = 25000;
+
+        @Min(0)
+        @Max(4)
+        private int maxRetries = 2;
+
+        @Min(256)
+        @Max(262144)
+        private int maxSourceBytes = 32768;
+
+        @Min(256)
+        @Max(16384)
+        private int maxOutputTokens = 4096;
+
+        private boolean validateSyntaxBeforeOptimize = true;
+        private boolean windowsRegistryFallback = true;
+
+        @Min(5)
+        @Max(3600)
+        private int rateLimitWindowSeconds = 60;
+
+        @Min(1)
+        @Max(120)
+        private int rateLimitMaxRequests = 12;
+
+        public String getProvider() {
+            return provider;
+        }
+
+        public void setProvider(String provider) {
+            this.provider = provider;
+        }
+
+        public String getApiKey() {
+            return apiKey;
+        }
+
+        public void setApiKey(String apiKey) {
+            this.apiKey = apiKey;
+        }
+
+        public String getModel() {
+            return model;
+        }
+
+        public void setModel(String model) {
+            this.model = model;
+        }
+
+        public String getBaseUrl() {
+            return baseUrl;
+        }
+
+        public void setBaseUrl(String baseUrl) {
+            this.baseUrl = baseUrl;
+        }
+
+        public int getConnectTimeoutMs() {
+            return connectTimeoutMs;
+        }
+
+        public void setConnectTimeoutMs(int connectTimeoutMs) {
+            this.connectTimeoutMs = connectTimeoutMs;
+        }
+
+        public int getReadTimeoutMs() {
+            return readTimeoutMs;
+        }
+
+        public void setReadTimeoutMs(int readTimeoutMs) {
+            this.readTimeoutMs = readTimeoutMs;
+        }
+
+        public int getMaxRetries() {
+            return maxRetries;
+        }
+
+        public void setMaxRetries(int maxRetries) {
+            this.maxRetries = maxRetries;
+        }
+
+        public int getMaxSourceBytes() {
+            return maxSourceBytes;
+        }
+
+        public void setMaxSourceBytes(int maxSourceBytes) {
+            this.maxSourceBytes = maxSourceBytes;
+        }
+
+        public int getMaxOutputTokens() {
+            return maxOutputTokens;
+        }
+
+        public void setMaxOutputTokens(int maxOutputTokens) {
+            this.maxOutputTokens = maxOutputTokens;
+        }
+
+        public boolean isValidateSyntaxBeforeOptimize() {
+            return validateSyntaxBeforeOptimize;
+        }
+
+        public void setValidateSyntaxBeforeOptimize(boolean validateSyntaxBeforeOptimize) {
+            this.validateSyntaxBeforeOptimize = validateSyntaxBeforeOptimize;
+        }
+
+        public boolean isWindowsRegistryFallback() {
+            return windowsRegistryFallback;
+        }
+
+        public void setWindowsRegistryFallback(boolean windowsRegistryFallback) {
+            this.windowsRegistryFallback = windowsRegistryFallback;
+        }
+
+        public int getRateLimitWindowSeconds() {
+            return rateLimitWindowSeconds;
+        }
+
+        public void setRateLimitWindowSeconds(int rateLimitWindowSeconds) {
+            this.rateLimitWindowSeconds = rateLimitWindowSeconds;
+        }
+
+        public int getRateLimitMaxRequests() {
+            return rateLimitMaxRequests;
+        }
+
+        public void setRateLimitMaxRequests(int rateLimitMaxRequests) {
+            this.rateLimitMaxRequests = rateLimitMaxRequests;
         }
     }
 }

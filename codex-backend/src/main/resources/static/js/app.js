@@ -3,8 +3,8 @@
  */
 (() => {
     const STORAGE_KEYS = {
-        theme: 'codex.ui.theme',
-        editorTheme: 'codex.editor.theme',
+        theme: 'codex.ui.theme.v2',
+        editorTheme: 'codex.editor.theme.v2',
         fontSize: 'codex.editor.fontSize'
     };
 
@@ -13,9 +13,14 @@
     const pollingMaxDurationMs = Number(appRoot?.dataset.pollingMaxDuration || 25000);
     const maxSourceBytes = Number(appRoot?.dataset.maxSourceBytes || 65536);
     const maxStdinBytes = Number(appRoot?.dataset.maxStdinBytes || 16384);
+    const maxAiSourceBytes = Number(appRoot?.dataset.maxAiSourceBytes || 32768);
 
     // Elements
     const languageSelect = document.getElementById('language-select');
+    const langPaletteBtn = document.getElementById('lang-palette-btn');
+    const langPaletteBackdrop = document.getElementById('lang-palette-backdrop');
+    const langPaletteInput = document.getElementById('lang-palette-input');
+    const langPaletteList = document.getElementById('lang-palette-list');
     const languageVersionBadge = document.getElementById('language-version-badge');
     const activeFileTab = document.getElementById('active-file-tab');
     const editorDirtyDot = document.getElementById('editor-dirty-dot');
@@ -85,9 +90,11 @@
     let activeLanguage = null;
     let isLoadingEngine = false;
     let uiTheme = 'dark';
-    let editorTheme = 'vs-dark';
+    let editorTheme = 'codex-obsidian';
     let fontSize = 14;
     let isFullscreen = false;
+    let paletteActiveIndex = 0;
+    let paletteFilteredLanguages = [];
 
     function readStorage(key, fallback) {
         try {
@@ -150,19 +157,21 @@
         writeStorage(STORAGE_KEYS.theme, uiTheme);
 
         if (uiTheme === 'light') {
-            themeIconSun.classList.add('d-none');
-            themeIconMoon.classList.remove('d-none');
-            themeToggleLabel.textContent = 'Dark';
-        } else {
             themeIconSun.classList.remove('d-none');
             themeIconMoon.classList.add('d-none');
             themeToggleLabel.textContent = 'Light';
+        } else {
+            themeIconSun.classList.add('d-none');
+            themeIconMoon.classList.remove('d-none');
+            themeToggleLabel.textContent = 'Dark';
         }
     }
 
     function applyEditorTheme(nextEditorTheme) {
-        editorTheme = nextEditorTheme || 'vs-dark';
-        editorThemeSelect.value = editorTheme;
+        editorTheme = nextEditorTheme || 'codex-obsidian';
+        if (editorThemeSelect) {
+            editorThemeSelect.value = editorTheme;
+        }
         writeStorage(STORAGE_KEYS.editorTheme, editorTheme);
         window.CodeXEditor.setTheme(editorTheme);
     }
@@ -182,6 +191,12 @@
             editorDirtyDot.classList.toggle('d-none', !window.CodeXEditor.isModifiedFromStarter(activeLanguage));
         } else {
             editorDirtyDot.classList.add('d-none');
+        }
+        if (window.CodeXIntentMode) {
+            window.CodeXIntentMode.onEditorCodeChange(code);
+        }
+        if (window.CodeXExplainCode) {
+            window.CodeXExplainCode.onEditorChange(code);
         }
     }
 
@@ -209,6 +224,8 @@
 
         if (normalized === 'accepted') {
             executionStatusBadge.classList.add('badge-accepted');
+            executionStatusBadge.textContent = '✓ Accepted';
+            return;
         } else if (normalized === 'processing') {
             executionStatusBadge.classList.add('badge-processing');
         } else if (normalized === 'compilation error') {
@@ -228,10 +245,21 @@
         executionStatusBadge.textContent = statusLabel || 'Idle';
     }
 
+    function formatMemory(memoryKb) {
+        if (memoryKb == null) {
+            return '--';
+        }
+        if (memoryKb >= 1024) {
+            return `${(memoryKb / 1024).toFixed(1)} MB`;
+        }
+        return `${memoryKb} KB`;
+    }
+
     function updateMetrics({ time, memory, roundtrip }) {
         metricTime.textContent = time != null && time !== '' ? `${time}s` : '--';
-        metricMemory.textContent = memory != null ? `${memory} KB` : '--';
-        metricRoundtrip.textContent = roundtrip != null ? `${roundtrip} ms` : '--';
+        metricMemory.textContent = formatMemory(memory);
+        metricMemory.title = memory != null ? `${memory} KB` : 'Peak memory usage reported by Judge0';
+        metricRoundtrip.textContent = roundtrip != null ? `${roundtrip}ms` : '--';
     }
 
     function clearOutput() {
@@ -280,6 +308,12 @@
         window.CodeXEditor.switchLanguage(found);
         runCodeBtn.disabled = window.CodeXCompiler.isBusy();
         updateEditorMeta(window.CodeXEditor.getCode());
+        if (window.CodeXIntentMode) {
+            window.CodeXIntentMode.onLanguageChange(found);
+        }
+        if (window.CodeXExplainCode) {
+            window.CodeXExplainCode.onLanguageChange(found);
+        }
     }
 
     async function loadEngineAndLanguages(forceRefresh = false) {
@@ -310,8 +344,8 @@
                 const h = healthOutcome.value;
                 engineStatusBadge.title = h.judge0Detail || 'Judge0 engine status';
                 if (h.judge0 === 'UP') {
-                    const modeSuffix = h.engineMode === 'FALLBACK' ? ' (Cloud CE)' : '';
-                    setEngineBadge('online', `Judge0 Online${modeSuffix} (${h.judge0ResponseTimeMs} ms)`);
+                    const modeSuffix = h.engineMode === 'FALLBACK' ? ' · Cloud CE' : '';
+                    setEngineBadge('online', `Judge0 Online (${h.judge0ResponseTimeMs}ms)${modeSuffix}`);
                 } else {
                     setEngineBadge('offline', 'Judge0 Offline');
                 }
@@ -681,7 +715,7 @@
             const nextUi = uiTheme === 'dark' ? 'light' : 'dark';
             applyUiTheme(nextUi);
             if (editorTheme !== 'hc-black') {
-                applyEditorTheme(nextUi === 'light' ? 'vs' : 'vs-dark');
+                applyEditorTheme(nextUi === 'light' ? 'vs' : 'codex-obsidian');
             }
         });
 
@@ -704,16 +738,137 @@
         });
         retryEngineBtn.addEventListener('click', () => loadEngineAndLanguages(true));
 
+        if (langPaletteBtn) {
+            langPaletteBtn.addEventListener('click', () => openLanguagePalette());
+        }
+        if (langPaletteBackdrop) {
+            langPaletteBackdrop.addEventListener('click', (event) => {
+                if (event.target === langPaletteBackdrop) {
+                    closeLanguagePalette();
+                }
+            });
+        }
+        if (langPaletteInput) {
+            langPaletteInput.addEventListener('input', () => {
+                paletteActiveIndex = 0;
+                renderLanguagePalette(langPaletteInput.value);
+            });
+            langPaletteInput.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    if (paletteFilteredLanguages.length > 0) {
+                        paletteActiveIndex = (paletteActiveIndex + 1) % paletteFilteredLanguages.length;
+                        renderLanguagePalette(langPaletteInput.value);
+                    }
+                } else if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    if (paletteFilteredLanguages.length > 0) {
+                        paletteActiveIndex = (paletteActiveIndex - 1 + paletteFilteredLanguages.length) % paletteFilteredLanguages.length;
+                        renderLanguagePalette(langPaletteInput.value);
+                    }
+                } else if (event.key === 'Enter') {
+                    event.preventDefault();
+                    const chosen = paletteFilteredLanguages[paletteActiveIndex];
+                    if (chosen) {
+                        selectLanguageById(chosen.id);
+                        closeLanguagePalette();
+                        window.CodeXEditor.focus();
+                    }
+                } else if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeLanguagePalette();
+                }
+            });
+        }
+
         document.addEventListener('keydown', (event) => {
             if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
                 event.preventDefault();
                 handleRunCode();
+            } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                openLanguagePalette();
             } else if (event.key === 'F11') {
                 event.preventDefault();
                 toggleFullscreen();
-            } else if (event.key === 'Escape' && isFullscreen) {
-                toggleFullscreen(false);
+            } else if (event.key === 'Escape') {
+                if (langPaletteBackdrop && !langPaletteBackdrop.classList.contains('d-none')) {
+                    closeLanguagePalette();
+                } else if (isFullscreen) {
+                    toggleFullscreen(false);
+                }
             }
+        });
+    }
+
+    function openLanguagePalette() {
+        if (!langPaletteBackdrop || languagesCatalog.length === 0) {
+            return;
+        }
+        paletteActiveIndex = Math.max(0, languagesCatalog.findIndex((l) => activeLanguage && l.id === activeLanguage.id));
+        langPaletteBackdrop.classList.remove('d-none');
+        langPaletteInput.value = '';
+        renderLanguagePalette('');
+        window.requestAnimationFrame(() => langPaletteInput.focus());
+    }
+
+    function closeLanguagePalette() {
+        if (langPaletteBackdrop) {
+            langPaletteBackdrop.classList.add('d-none');
+        }
+    }
+
+    function renderLanguagePalette(query) {
+        if (!langPaletteList) {
+            return;
+        }
+        const term = (query || '').trim().toLowerCase();
+        paletteFilteredLanguages = languagesCatalog.filter((lang) => {
+            if (!term) {
+                return true;
+            }
+            return lang.displayName.toLowerCase().includes(term)
+                || lang.name.toLowerCase().includes(term)
+                || lang.key.toLowerCase().includes(term)
+                || String(lang.id).includes(term);
+        });
+
+        if (paletteActiveIndex >= paletteFilteredLanguages.length) {
+            paletteActiveIndex = 0;
+        }
+
+        langPaletteList.innerHTML = '';
+        if (paletteFilteredLanguages.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'p-3 text-center small text-muted-custom';
+            empty.textContent = 'No matching languages found.';
+            langPaletteList.appendChild(empty);
+            return;
+        }
+
+        paletteFilteredLanguages.forEach((lang, index) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'lang-palette-item';
+            if (index === paletteActiveIndex) {
+                btn.classList.add('active');
+            }
+            if (activeLanguage && lang.id === activeLanguage.id) {
+                btn.classList.add('selected');
+            }
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = `${lang.displayName} — ${lang.name}`;
+            const metaSpan = document.createElement('span');
+            metaSpan.className = 'lang-palette-meta';
+            metaSpan.textContent = `.${lang.fileExtension} · #${lang.id}`;
+            btn.appendChild(labelSpan);
+            btn.appendChild(metaSpan);
+            btn.addEventListener('click', () => {
+                selectLanguageById(lang.id);
+                closeLanguagePalette();
+                window.CodeXEditor.focus();
+            });
+            langPaletteList.appendChild(btn);
         });
     }
 
@@ -725,13 +880,15 @@
         const savedUiTheme = readStorage(STORAGE_KEYS.theme, 'dark');
         const savedEditorTheme = readStorage(
             STORAGE_KEYS.editorTheme,
-            savedUiTheme === 'light' ? 'vs' : 'vs-dark'
+            savedUiTheme === 'light' ? 'vs' : 'codex-obsidian'
         );
         const savedFontSize = Number(readStorage(STORAGE_KEYS.fontSize, '14')) || 14;
 
         applyUiTheme(savedUiTheme);
         editorTheme = savedEditorTheme;
-        editorThemeSelect.value = savedEditorTheme;
+        if (editorThemeSelect) {
+            editorThemeSelect.value = savedEditorTheme;
+        }
         fontSize = savedFontSize;
         fontSizeDisplay.textContent = `${fontSize}px`;
 
@@ -742,11 +899,28 @@
             onCursorChange: (line, col) => {
                 cursorPositionEl.textContent = `Ln ${line}, Col ${col}`;
             },
-            onRunShortcut: handleRunCode
+            onRunShortcut: handleRunCode,
+            onLangPaletteShortcut: openLanguagePalette
         });
 
         updateStdinCounter();
         setupSplitResizers();
+        if (window.CodeXIntentMode) {
+            window.CodeXIntentMode.init({
+                getCode: () => window.CodeXEditor.getCode(),
+                getActiveLanguage: () => activeLanguage,
+                applyCode: (nextCode) => window.CodeXEditor.applyCodePreservingUndo(nextCode),
+                showToast,
+                maxAiSourceBytes
+            });
+        }
+        if (window.CodeXExplainCode) {
+            window.CodeXExplainCode.init({
+                getCode: () => window.CodeXEditor.getCode(),
+                getActiveLanguage: () => activeLanguage,
+                showToast
+            });
+        }
         wireEvents();
         loadEngineAndLanguages(false);
     }

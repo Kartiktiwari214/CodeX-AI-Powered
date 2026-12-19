@@ -14,13 +14,15 @@ window.CodeXEditor = (() => {
 
     let currentLanguage = null;
     let currentCode = '';
-    let currentTheme = 'vs-dark';
+    let currentTheme = 'codex-obsidian';
     let currentFontSize = 14;
 
     const draftsByKey = new Map();
+    const fallbackUndoStack = [];
     let onChangeCallback = null;
     let onCursorCallback = null;
     let onRunShortcutCallback = null;
+    let onLangPaletteShortcutCallback = null;
 
     function normalizeLineEndings(text) {
         return (text || '').replace(/\r\n/g, '\n');
@@ -73,6 +75,19 @@ window.CodeXEditor = (() => {
                         if (typeof onRunShortcutCallback === 'function') {
                             onRunShortcutCallback();
                         }
+                    } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'z') {
+                        if (fallbackUndoStack.length > 0) {
+                            event.preventDefault();
+                            const previous = fallbackUndoStack.pop();
+                            fallbackEl.value = previous;
+                            currentCode = previous;
+                            if (currentLanguage) {
+                                draftsByKey.set(currentLanguage.key, previous);
+                            }
+                            if (typeof onChangeCallback === 'function') {
+                                onChangeCallback(previous);
+                            }
+                        }
                     } else if (event.key === 'Tab') {
                         event.preventDefault();
                         const start = fallbackEl.selectionStart;
@@ -86,11 +101,52 @@ window.CodeXEditor = (() => {
         }
     }
 
+    function registerObsidianTheme() {
+        if (!window.monaco || !window.monaco.editor) {
+            return;
+        }
+        window.monaco.editor.defineTheme('codex-obsidian', {
+            base: 'vs-dark',
+            inherit: true,
+            rules: [
+                { token: 'comment', foreground: '6b7280', fontStyle: 'italic' },
+                { token: 'keyword', foreground: 'e87d52' },
+                { token: 'keyword.control', foreground: 'e87d52' },
+                { token: 'storage.type', foreground: 'e87d52' },
+                { token: 'string', foreground: 'e8a87c' },
+                { token: 'number', foreground: 'fbbf24' },
+                { token: 'type', foreground: 'fbbf24' },
+                { token: 'type.identifier', foreground: 'fbbf24' },
+                { token: 'identifier', foreground: 'e4e4e7' },
+                { token: 'function', foreground: '7dd3fc' },
+                { token: 'delimiter', foreground: 'a1a1aa' },
+                { token: 'operator', foreground: 'd4d4d8' }
+            ],
+            colors: {
+                'editor.background': '#141416',
+                'editor.foreground': '#e4e4e7',
+                'editor.lineHighlightBackground': '#1c1c20',
+                'editor.lineHighlightBorder': '#242429',
+                'editorLineNumber.foreground': '#52525b',
+                'editorLineNumber.activeForeground': '#a1a1aa',
+                'editorCursor.foreground': '#e86b35',
+                'editor.selectionBackground': '#e86b3533',
+                'editor.inactiveSelectionBackground': '#e86b351f',
+                'editorGutter.background': '#141416',
+                'editorIndentGuide.background1': '#242429',
+                'editorIndentGuide.activeBackground1': '#3f3f46',
+                'editorWidget.background': '#1e1e22',
+                'editorWidget.border': '#2e2e35'
+            }
+        });
+    }
+
     function init(options = {}) {
         onChangeCallback = options.onChange || null;
         onCursorCallback = options.onCursorChange || null;
         onRunShortcutCallback = options.onRunShortcut || null;
-        currentTheme = options.initialTheme || 'vs-dark';
+        onLangPaletteShortcutCallback = options.onLangPaletteShortcut || null;
+        currentTheme = options.initialTheme || 'codex-obsidian';
         currentFontSize = options.initialFontSize || 14;
 
         if (typeof window.require !== 'function') {
@@ -121,6 +177,8 @@ window.CodeXEditor = (() => {
                         activateFallbackEditor();
                         return;
                     }
+
+                    registerObsidianTheme();
 
                     monacoEditor = window.monaco.editor.create(container, {
                         value: currentCode,
@@ -173,6 +231,15 @@ window.CodeXEditor = (() => {
                         }
                     );
 
+                    monacoEditor.addCommand(
+                        window.monaco.KeyMod.CtrlCmd | window.monaco.KeyCode.KeyK,
+                        () => {
+                            if (typeof onLangPaletteShortcutCallback === 'function') {
+                                onLangPaletteShortcutCallback();
+                            }
+                        }
+                    );
+
                     if (typeof onChangeCallback === 'function') {
                         onChangeCallback(currentCode);
                     }
@@ -214,6 +281,44 @@ window.CodeXEditor = (() => {
         if (typeof onChangeCallback === 'function') {
             onChangeCallback(nextValue);
         }
+    }
+
+    /**
+     * Replaces editor contents while preserving a single-step Ctrl+Z undo entry.
+     */
+    function applyCodePreservingUndo(value) {
+        const nextValue = value != null ? value : '';
+        if (monacoLoaded && monacoEditor) {
+            const model = monacoEditor.getModel();
+            if (model) {
+                monacoEditor.focus();
+                monacoEditor.pushUndoStop();
+                monacoEditor.executeEdits('intent-mode', [{
+                    range: model.getFullModelRange(),
+                    text: nextValue,
+                    forceMoveMarkers: true
+                }]);
+                monacoEditor.pushUndoStop();
+                currentCode = monacoEditor.getValue();
+                if (currentLanguage) {
+                    draftsByKey.set(currentLanguage.key, currentCode);
+                }
+                if (typeof onChangeCallback === 'function') {
+                    onChangeCallback(currentCode);
+                }
+                return true;
+            }
+        }
+
+        if (fallbackMode) {
+            fallbackUndoStack.push(getCode());
+            setCode(nextValue);
+            focus();
+            return true;
+        }
+
+        setCode(nextValue);
+        return true;
     }
 
     /**
@@ -325,6 +430,7 @@ window.CodeXEditor = (() => {
         init,
         getCode,
         setCode,
+        applyCodePreservingUndo,
         switchLanguage,
         resetToStarter,
         isModifiedFromStarter,

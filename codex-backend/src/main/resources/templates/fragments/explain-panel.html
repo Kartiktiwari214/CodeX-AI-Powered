@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="explain-panel">
+    <div class="explain-backdrop d-none" id="explain-mode-backdrop" role="presentation">
+        <aside class="explain-drawer"
+               id="explain-mode-panel"
+               role="dialog"
+               aria-modal="true"
+               aria-labelledby="explain-panel-title">
+            <!-- Header -->
+            <div class="explain-drawer-header">
+                <div class="explain-title-group">
+                    <span class="explain-icon-badge">
+                        <i data-lucide="book-open" class="icon-xs"></i>
+                    </span>
+                    <div>
+                        <h2 class="explain-title" id="explain-panel-title">Explain Code</h2>
+                        <div class="explain-subtitle">Structured, beginner-friendly explanation without modifying your code</div>
+                    </div>
+                </div>
+                <div class="explain-header-badges">
+                    <span class="execution-badge badge-idle" id="explain-language-badge">--</span>
+                    <span class="execution-badge badge-accepted d-none" id="explain-cache-badge">Cached</span>
+                    <button type="button" class="btn codex-btn-ghost btn-icon-only" id="explain-close-btn" title="Close Explain Code panel (Esc)" aria-label="Close Explain Code panel">
+                        <i data-lucide="x" class="icon-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Options Bar -->
+            <div class="explain-controls-bar">
+                <div class="explain-control-group">
+                    <label for="explain-difficulty-select" class="explain-control-label">Level</label>
+                    <select id="explain-difficulty-select" class="codex-select-inline explain-select">
+                        <option value="SIMPLE" selected>Simple</option>
+                        <option value="BEGINNER_DEEP">Beginner Deep-Dive</option>
+                        <option value="INTERVIEW_PREP">Interview Prep</option>
+                    </select>
+                </div>
+
+                <div class="explain-control-group">
+                    <label for="explain-lang-select" class="explain-control-label">Language</label>
+                    <select id="explain-lang-select" class="codex-select-inline explain-select">
+                        <option value="ENGLISH" selected>English</option>
+                        <option value="HINDI">Hindi</option>
+                        <option value="HINGLISH">Hinglish</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn codex-btn-nav btn-sm-custom" id="explain-generate-btn" title="Generate explanation with selected options">
+                    <i data-lucide="sparkles" class="icon-xs"></i>
+                    <span>Explain</span>
+                </button>
+
+                <button type="button" class="btn codex-btn-ghost btn-sm-custom" id="explain-refresh-btn" title="Bypass cache and generate fresh explanation">
+                    <i data-lucide="refresh-cw" class="icon-xs"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+
+            <!-- Secret Detection Confirmation Banner -->
+            <div class="explain-secret-warning d-none" id="explain-secret-warning" role="alert">
+                <div class="d-flex align-items-start gap-2">
+                    <i data-lucide="shield-alert" class="icon-sm flex-shrink-0 mt-1"></i>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold small">Possible secret or API key detected</div>
+                        <div class="small mb-2">Your code appears to contain a hardcoded credential or token. Remove secrets before sending externally if this is sensitive.</div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn codex-btn-nav btn-sm-custom" id="explain-secret-proceed-btn">Proceed Anyway</button>
+                            <button type="button" class="btn codex-btn-ghost btn-sm-custom" id="explain-secret-cancel-btn">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drawer Body -->
+            <div class="explain-drawer-body" id="explain-drawer-body">
+                <!-- Idle Prompt -->
+                <div class="explain-empty-state d-none" id="explain-empty-state">
+                    <i data-lucide="book-open-text" class="icon-lg mb-2 opacity-50"></i>
+                    <p class="mb-1 fw-medium">Ready to explain your code</p>
+                    <p class="small text-muted-custom mb-0">Pick a difficulty level and language above, then click <strong>Explain</strong>.</p>
+                </div>
+
+                <!-- Loading View -->
+                <div class="explain-loading-view d-none" id="explain-loading-view">
+                    <div class="output-loading-banner mb-3">
+                        <div class="spinner-border spinner-border-sm text-accent" role="status"></div>
+                        <div>
+                            <div class="fw-semibold">Generating structured explanation...</div>
+                            <div class="small text-muted-custom">Analyzing syntax, logic blocks, concepts, and edge cases</div>
+                        </div>
+                    </div>
+                    <div class="intent-skeleton-block explain-skel-sm"></div>
+                    <div class="intent-skeleton-block explain-skel-lg"></div>
+                </div>
+
+                <!-- Error View -->
+                <div class="explain-error-view d-none" id="explain-error-view">
+                    <div class="diagnostic-banner">
+                        <div class="diagnostic-title">
+                            <i data-lucide="alert-triangle" class="icon-sm"></i>
+                            <span id="explain-error-title">Explanation Error</span>
+                        </div>
+                        <p class="diagnostic-message mb-3" id="explain-error-message"></p>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn codex-btn-run btn-sm-custom" id="explain-retry-btn">Retry</button>
+                            <button type="button" class="btn codex-btn-nav btn-sm-custom" id="explain-error-close-btn">Close</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result View (Collapsible Sections, Text-Only Safe Rendering) -->
+                <div class="explain-result-view d-none" id="explain-result-view">
+                    <div class="explain-meta-row" id="explain-meta-row"></div>
+
+                    <details class="explain-section" open>
+                        <summary class="explain-section-summary">Code Summary</summary>
+                        <div class="explain-section-body" id="explain-summary-text"></div>
+                    </details>
+
+                    <details class="explain-section" open>
+                        <summary class="explain-section-summary">Block-by-Block Explanation</summary>
+                        <div class="explain-section-body" id="explain-blocks-container"></div>
+                    </details>
+
+                    <details class="explain-section d-none" id="explain-linebyline-section">
+                        <summary class="explain-section-summary">Line-by-Line Explanation</summary>
+                        <div class="explain-section-body" id="explain-linebyline-container"></div>
+                    </details>
+
+                    <details class="explain-section" open id="explain-concepts-section">
+                        <summary class="explain-section-summary">Key Concepts</summary>
+                        <div class="explain-section-body">
+                            <div class="explain-chips-wrap" id="explain-concepts-container"></div>
+                        </div>
+                    </details>
+
+                    <details class="explain-section" id="explain-issues-section">
+                        <summary class="explain-section-summary">Potential Issues &amp; Edge Cases</summary>
+                        <div class="explain-section-body">
+                            <ul class="intent-bullet-list" id="explain-issues-list"></ul>
+                        </div>
+                    </details>
+
+                    <details class="explain-section d-none" id="explain-complexity-section" open>
+                        <summary class="explain-section-summary">Time &amp; Space Complexity</summary>
+                        <div class="explain-section-body">
+                            <div class="explain-complexity-pair">
+                                <div class="explain-comp-box">
+                                    <span class="complexity-tag">Time</span>
+                                    <div class="explain-comp-val" id="explain-time-complexity">--</div>
+                                </div>
+                                <div class="explain-comp-box">
+                                    <span class="complexity-tag">Space (Auxiliary)</span>
+                                    <div class="explain-comp-val" id="explain-space-complexity">--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="explain-section d-none" id="explain-interview-section" open>
+                        <summary class="explain-section-summary">Interview Preparation Questions</summary>
+                        <div class="explain-section-body">
+                            <ul class="intent-bullet-list" id="explain-interview-list"></ul>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="explain-drawer-footer">
+                <button type="button" class="btn codex-btn-nav" id="explain-copy-btn" disabled>
+                    <i data-lucide="copy" class="icon-xs"></i>
+                    <span>Copy Explanation</span>
+                </button>
+                <button type="button" class="btn codex-btn-nav" id="explain-footer-close-btn">
+                    <span>Close</span>
+                </button>
+            </div>
+        </aside>
+    </div>
+</div>
+</body>
+</html>

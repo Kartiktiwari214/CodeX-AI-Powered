@@ -94,6 +94,26 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
+    @ExceptionHandler(IntentModeException.class)
+    public ResponseEntity<ApiErrorResponse> handleIntentModeException(
+            IntentModeException ex,
+            HttpServletRequest request) {
+        HttpStatus status = ex.getHttpStatus();
+        if (status.is5xxServerError()) {
+            log.error("Intent Mode upstream/internal error [{}] at {}: {}", ex.getErrorCode(), request.getRequestURI(), ex.getMessage());
+        } else {
+            log.warn("Intent Mode client/validation error [{}] at {}: {}", ex.getErrorCode(), request.getRequestURI(), ex.getMessage());
+        }
+        ApiErrorResponse body = new ApiErrorResponse(
+                Instant.now(),
+                status.value(),
+                ex.getErrorCode(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(status).body(body);
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiErrorResponse> handleMethodNotSupported(
             HttpRequestMethodNotSupportedException ex,

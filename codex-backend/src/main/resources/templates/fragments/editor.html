@@ -13,6 +13,36 @@
         </div>
 
         <div class="editor-actions">
+            <button type="button"
+                    class="btn codex-btn-explain"
+                    id="explain-code-btn"
+                    title="Explain code in simple language (Simple, Deep-Dive, Interview Prep)"
+                    disabled>
+                <span class="intent-btn-content" id="explain-btn-idle">
+                    <i data-lucide="book-open" class="icon-xs"></i>
+                    <span>Explain Code</span>
+                </span>
+                <span class="intent-btn-content d-none" id="explain-btn-loading">
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    <span>Explaining...</span>
+                </span>
+            </button>
+
+            <button type="button"
+                    class="btn codex-btn-intent"
+                    id="intent-mode-btn"
+                    title="Analyze Big-O complexity and optimize code with AI Intent Mode (Java, C, C++, Python)"
+                    disabled>
+                <span class="intent-btn-content" id="intent-btn-idle">
+                    <i data-lucide="sparkles" class="icon-xs"></i>
+                    <span>Intent Mode</span>
+                </span>
+                <span class="intent-btn-content d-none" id="intent-btn-loading">
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    <span>Optimizing...</span>
+                </span>
+            </button>
+
             <label for="editor-theme-select" class="visually-hidden">Editor Theme</label>
             <select id="editor-theme-select" class="codex-select-inline d-none d-md-inline-block" title="Choose Monaco Editor syntax theme">
                 <option value="codex-obsidian">Obsidian</option>

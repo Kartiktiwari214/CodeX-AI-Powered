@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="intent-panel">
+    <div class="intent-backdrop d-none" id="intent-mode-backdrop" role="presentation">
+        <aside class="intent-drawer"
+               id="intent-mode-panel"
+               role="dialog"
+               aria-modal="true"
+               aria-labelledby="intent-panel-title">
+            <!-- Header -->
+            <div class="intent-drawer-header">
+                <div class="intent-title-group">
+                    <span class="intent-icon-badge">
+                        <i data-lucide="sparkles" class="icon-xs"></i>
+                    </span>
+                    <div>
+                        <h2 class="intent-title" id="intent-panel-title">Intent Mode — AI Optimization</h2>
+                        <div class="intent-subtitle">Automatic Big-O complexity analysis &amp; code optimization</div>
+                    </div>
+                </div>
+                <div class="intent-header-badges">
+                    <span class="execution-badge badge-idle" id="intent-language-badge">--</span>
+                    <span class="execution-badge badge-accepted d-none" id="intent-optimal-badge">Already Optimal</span>
+                    <button type="button" class="btn codex-btn-ghost btn-icon-only" id="intent-close-btn" title="Close Intent Mode panel (Esc)" aria-label="Close Intent Mode panel">
+                        <i data-lucide="x" class="icon-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stale Editor Snapshot Warning -->
+            <div class="intent-stale-warning d-none" id="intent-stale-warning" role="alert">
+                <i data-lucide="alert-circle" class="icon-xs"></i>
+                <span id="intent-stale-warning-text">Editor code or language changed since analysis started.</span>
+            </div>
+
+            <!-- Drawer Scrollable Content -->
+            <div class="intent-drawer-body" id="intent-drawer-body">
+                <!-- LOADING State (Skeleton) -->
+                <div class="intent-loading-view d-none" id="intent-loading-view">
+                    <div class="output-loading-banner mb-3">
+                        <div class="spinner-border spinner-border-sm text-accent" role="status"></div>
+                        <div>
+                            <div class="fw-semibold" id="intent-loading-title">Analyzing algorithm and complexity...</div>
+                            <div class="small text-muted-custom" id="intent-loading-subtitle">Evaluating Big-O runtime, auxiliary space, and optimization safety</div>
+                        </div>
+                    </div>
+
+                    <div class="intent-skeleton-grid">
+                        <div class="intent-skeleton-card"></div>
+                        <div class="intent-skeleton-card"></div>
+                    </div>
+                    <div class="intent-skeleton-block intent-skeleton-diff"></div>
+                    <div class="intent-skeleton-block intent-skeleton-lines"></div>
+                </div>
+
+                <!-- ERROR State -->
+                <div class="intent-error-view d-none" id="intent-error-view">
+                    <div class="diagnostic-banner">
+                        <div class="diagnostic-title">
+                            <i data-lucide="alert-triangle" class="icon-sm"></i>
+                            <span id="intent-error-title">Optimization Error</span>
+                        </div>
+                        <p class="diagnostic-message mb-3" id="intent-error-message"></p>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" class="btn codex-btn-run" id="intent-retry-btn">
+                                <i data-lucide="refresh-cw" class="icon-xs"></i>
+                                <span>Retry</span>
+                            </button>
+                            <button type="button" class="btn codex-btn-nav" id="intent-error-discard-btn">
+                                <span>Discard</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUCCESS State -->
+                <div class="intent-success-view d-none" id="intent-success-view">
+                    <!-- A. Complexity Comparison -->
+                    <section class="intent-section" id="intent-complexity-section">
+                        <div class="intent-section-header">
+                            <span class="panel-title-caps">A. Complexity Comparison (Big-O)</span>
+                            <span class="intent-status-note d-none" id="intent-improvement-chip"></span>
+                        </div>
+
+                        <div class="intent-complexity-grid">
+                            <div class="intent-complexity-card">
+                                <div class="intent-metric-title">Time Complexity</div>
+                                <div class="intent-complexity-compare">
+                                    <div class="complexity-col">
+                                        <span class="complexity-tag">Original</span>
+                                        <code class="complexity-value complexity-orig" id="intent-orig-time">--</code>
+                                    </div>
+                                    <span class="complexity-arrow" aria-hidden="true">&rarr;</span>
+                                    <div class="complexity-col">
+                                        <span class="complexity-tag">Optimized</span>
+                                        <code class="complexity-value complexity-opt" id="intent-opt-time">--</code>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="intent-complexity-card">
+                                <div class="intent-metric-title">Auxiliary Space Complexity</div>
+                                <div class="intent-complexity-compare">
+                                    <div class="complexity-col">
+                                        <span class="complexity-tag">Original</span>
+                                        <code class="complexity-value complexity-orig" id="intent-orig-space">--</code>
+                                    </div>
+                                    <span class="complexity-arrow" aria-hidden="true">&rarr;</span>
+                                    <div class="complexity-col">
+                                        <span class="complexity-tag">Optimized</span>
+                                        <code class="complexity-value complexity-opt" id="intent-opt-space">--</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="intent-assumptions d-none" id="intent-complexity-assumptions"></p>
+                    </section>
+
+                    <!-- B. Code Diff Viewer -->
+                    <section class="intent-section" id="intent-diff-section">
+                        <div class="intent-section-header flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="panel-title-caps">B. Code Diff Viewer</span>
+                                <span class="diff-legend diff-legend-added">+ Added</span>
+                                <span class="diff-legend diff-legend-removed">- Removed</span>
+                                <span class="diff-legend diff-legend-modified">~ Modified</span>
+                            </div>
+                            <div class="diff-mode-tabs" role="tablist" aria-label="Diff view modes">
+                                <button type="button" class="diff-tab-btn active" id="intent-diff-tab-split" data-diff-mode="split">Side-by-Side</button>
+                                <button type="button" class="diff-tab-btn" id="intent-diff-tab-unified" data-diff-mode="unified">Unified</button>
+                                <button type="button" class="diff-tab-btn" id="intent-diff-tab-original" data-diff-mode="original">Original</button>
+                                <button type="button" class="diff-tab-btn" id="intent-diff-tab-optimized" data-diff-mode="optimized">Optimized</button>
+                            </div>
+                        </div>
+
+                        <div class="intent-diff-container" id="intent-diff-container"></div>
+                    </section>
+
+                    <!-- C. Optimization Details -->
+                    <section class="intent-section" id="intent-details-section">
+                        <div class="intent-section-header">
+                            <span class="panel-title-caps">C. Optimization Details</span>
+                        </div>
+                        <ul class="intent-bullet-list" id="intent-details-list"></ul>
+
+                        <div class="intent-limitations-box d-none" id="intent-limitations-wrapper">
+                            <div class="intent-limitations-title">Trade-offs &amp; Limitations</div>
+                            <ul class="intent-bullet-list mb-0" id="intent-limitations-list"></ul>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- D. Explicit Apply Confirmation & Action Bar -->
+            <div class="intent-drawer-footer d-none" id="intent-drawer-footer">
+                <div class="intent-apply-confirm-bar d-none" id="intent-apply-confirm-bar">
+                    <span class="small" id="intent-apply-confirm-msg">Replace current editor code with the optimized version? You can undo in one step with Ctrl+Z.</span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn codex-btn-run btn-sm-custom" id="intent-confirm-apply-btn">Confirm Apply</button>
+                        <button type="button" class="btn codex-btn-nav btn-sm-custom" id="intent-cancel-apply-btn">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="intent-action-bar" id="intent-action-bar">
+                    <button type="button" class="btn codex-btn-run" id="intent-apply-btn">
+                        <i data-lucide="check" class="icon-xs"></i>
+                        <span>Apply Optimized Code</span>
+                    </button>
+                    <button type="button" class="btn codex-btn-nav" id="intent-copy-btn">
+                        <i data-lucide="copy" class="icon-xs"></i>
+                        <span>Copy Optimized Code</span>
+                    </button>
+                    <button type="button" class="btn codex-btn-nav" id="intent-discard-btn">
+                        <i data-lucide="x-circle" class="icon-xs"></i>
+                        <span>Discard</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+</body>
+</html>
