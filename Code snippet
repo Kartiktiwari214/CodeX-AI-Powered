@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+*.env.local
+.idea
+*.iml
+out
+CodeX-Documentation
+docs
+judge0-local
+*.pdf
+README.md
+codex-backend/target
