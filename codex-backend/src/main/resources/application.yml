@@ -1,11 +1,12 @@
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
+  forward-headers-strategy: framework
 
 spring:
   application:
     name: codex-backend
   thymeleaf:
-    cache: false
+    cache: ${SPRING_THYMELEAF_CACHE:false}
 
 compiler:
   judge0:
@@ -50,8 +51,14 @@ compiler:
     max-source-bytes: ${CODEX_AI_MAX_SOURCE_BYTES:32768}
     max-output-tokens: ${CODEX_AI_MAX_TOKENS:4096}
     validate-syntax-before-optimize: ${CODEX_AI_VALIDATE_SYNTAX:true}
+    windows-registry-fallback: false
     rate-limit-window-seconds: 60
     rate-limit-max-requests: 12
+
+codex:
+  explaincode:
+    l2-cache-dir: ${CODEX_EXPLAIN_CACHE_DIR:./data/explain-code-cache}
+    windows-registry-fallback: false
 
 logging:
   level:
